@@ -1,183 +1,170 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>HTML Emulator with Closable Code Tab</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: system-ui, sans-serif;
-    }
+<meta charset="UTF-8" />
+<title>HTML Emulator</title>
 
-    body {
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, sans-serif;
+  }
 
-    header {
-      padding: 0.5rem 1rem;
-      background: #111827;
-      color: #e5e7eb;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
+  body {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #0f172a;
+  }
 
-    header h1 {
-      font-size: 1rem;
-      font-weight: 600;
-    }
+  header {
+    padding: 0.5rem 1rem;
+    background: #111827;
+    color: #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
 
-    header button {
-      background: #2563eb;
-      border: none;
-      color: white;
-      padding: 0.25rem 0.75rem;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 0.85rem;
-      display: none; /* shown when code tab is closed */
-    }
+  header h1 {
+    font-size: 1rem;
+    font-weight: 600;
+  }
 
-    header button:hover {
-      background: #1d4ed8;
-    }
+  header button {
+    background: #2563eb;
+    border: none;
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    display: none;
+  }
 
+  header button:hover {
+    background: #1d4ed8;
+  }
+
+  .container {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    transition: all 0.25s ease;
+  }
+
+  /* CODE PANE */
+  .code-pane {
+    width: 40%;
+    min-width: 220px;
+    max-width: 60%;
+    border-right: 1px solid #1e293b;
+    display: flex;
+    flex-direction: column;
+    background: #1e293b;
+    transition: all 0.25s ease;
+  }
+
+  .code-pane-header {
+    padding: 0.4rem 0.75rem;
+    background: #0f172a;
+    color: #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.85rem;
+  }
+
+  .close-tab-btn {
+    background: transparent;
+    border: none;
+    color: #9ca3af;
+    cursor: pointer;
+    font-size: 1rem;
+  }
+
+  .close-tab-btn:hover {
+    color: #f87171;
+  }
+
+  textarea {
+    flex: 1;
+    border: none;
+    resize: none;
+    padding: 0.75rem;
+    font-family: monospace;
+    font-size: 0.9rem;
+    background: #0f172a;
+    color: #e5e7eb;
+    outline: none;
+  }
+
+  /* PREVIEW */
+  .preview-pane {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.25s ease;
+  }
+
+  .preview-header {
+    padding: 0.4rem 0.75rem;
+    background: #111827;
+    color: #e5e7eb;
+    font-size: 0.85rem;
+  }
+
+  iframe {
+    flex: 1;
+    border: none;
+    background: white;
+  }
+
+  /* WHEN CODE PANE IS CLOSED */
+  .code-pane.hidden {
+    width: 0 !important;
+    flex: 0 !important;
+    opacity: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  @media (max-width: 700px) {
     .container {
-      flex: 1;
-      display: flex;
-      min-height: 0;
+      flex-direction: column;
     }
-
     .code-pane {
-      width: 40%;
-      min-width: 220px;
-      max-width: 60%;
-      border-right: 1px solid #e5e7eb;
-      display: flex;
-      flex-direction: column;
-      background: #f9fafb;
-      transition: width 0.25s ease, opacity 0.2s ease;
+      width: 100%;
+      max-width: 100%;
+      border-right: none;
+      border-bottom: 1px solid #1e293b;
     }
-
-    .code-pane-header {
-      padding: 0.4rem 0.75rem;
-      background: #111827;
-      color: #e5e7eb;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.85rem;
-    }
-
-    .code-pane-header span {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-    }
-
-    .tab-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      background: #f97316;
-    }
-
-    .close-tab-btn {
-      background: transparent;
-      border: none;
-      color: #9ca3af;
-      cursor: pointer;
-      font-size: 0.9rem;
-      padding: 0 0.25rem;
-    }
-
-    .close-tab-btn:hover {
-      color: #f87171;
-    }
-
-    textarea {
-      flex: 1;
-      border: none;
-      resize: none;
-      padding: 0.75rem;
-      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-      font-size: 0.85rem;
-      background: #f3f4f6;
-      color: #111827;
-      outline: none;
-    }
-
-    .preview-pane {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .preview-header {
-      padding: 0.4rem 0.75rem;
-      background: #111827;
-      color: #e5e7eb;
-      font-size: 0.85rem;
-    }
-
-    iframe {
-      flex: 1;
-      border: none;
-      background: white;
-    }
-
-    /* When code pane is hidden */
     .code-pane.hidden {
-      width: 0;
-      opacity: 0;
-      pointer-events: none;
+      height: 0;
+      width: 100%;
     }
-
-    .code-pane.hidden textarea {
-      display: none;
-    }
-
-    .code-pane.hidden .code-pane-header {
-      display: none;
-    }
-
-    @media (max-width: 700px) {
-      .container {
-        flex-direction: column;
-      }
-      .code-pane {
-        width: 100%;
-        max-width: 100%;
-        border-right: none;
-        border-bottom: 1px solid #e5e7eb;
-      }
-      .code-pane.hidden {
-        height: 0;
-        width: 100%;
-      }
-    }
-  </style>
+  }
+</style>
 </head>
-<body>
-  <header>
-    <h1>HTML Emulator</h1>
-    <button id="reopenTabBtn">Reopen Code Tab</button>
-  </header>
 
-  <div class="container">
-    <div class="code-pane" id="codePane">
-      <div class="code-pane-header">
-        <span>
-          <span class="tab-dot"></span>
-          editor.html
-        </span>
-        <button class="close-tab-btn" id="closeTabBtn" title="Close code tab">✕</button>
-      </div>
-      <textarea id="codeInput">
+<body>
+
+<header>
+  <h1>HTML Emulator</h1>
+  <button id="reopenTabBtn">Reopen Code Tab</button>
+</header>
+
+<div class="container">
+  <div class="code-pane" id="codePane">
+    <div class="code-pane-header">
+      <span>editor.html</span>
+      <button class="close-tab-btn" id="closeTabBtn">✕</button>
+    </div>
+
+    <textarea id="codeInput">
 <!DOCTYPE html>
 <html>
   <head>
@@ -211,51 +198,47 @@
   </head>
   <body>
     <div class="card">
-      <h1>Hello from the emulator 👋</h1>
-      <p>Edit the code on the left and it will update here.</p>
+      <h1>Hello 👋</h1>
+      <p>Edit the code on the left and it updates live.</p>
     </div>
   </body>
 </html>
-      </textarea>
-    </div>
-
-    <div class="preview-pane">
-      <div class="preview-header">Preview</div>
-      <iframe id="previewFrame"></iframe>
-    </div>
+    </textarea>
   </div>
 
-  <script>
-    const codeInput = document.getElementById("codeInput");
-    const previewFrame = document.getElementById("previewFrame");
-    const closeTabBtn = document.getElementById("closeTabBtn");
-    const reopenTabBtn = document.getElementById("reopenTabBtn");
-    const codePane = document.getElementById("codePane");
+  <div class="preview-pane">
+    <div class="preview-header">Preview</div>
+    <iframe id="previewFrame"></iframe>
+  </div>
+</div>
 
-    function updatePreview() {
-      const doc = previewFrame.contentDocument || previewFrame.contentWindow.document;
-      doc.open();
-      doc.write(codeInput.value);
-      doc.close();
-    }
+<script>
+  const codeInput = document.getElementById("codeInput");
+  const previewFrame = document.getElementById("previewFrame");
+  const closeTabBtn = document.getElementById("closeTabBtn");
+  const reopenTabBtn = document.getElementById("reopenTabBtn");
+  const codePane = document.getElementById("codePane");
 
-    // Live update on input
-    codeInput.addEventListener("input", updatePreview);
+  function updatePreview() {
+    const doc = previewFrame.contentDocument || previewFrame.contentWindow.document;
+    doc.open();
+    doc.write(codeInput.value);
+    doc.close();
+  }
 
-    // Initial load
-    updatePreview();
+  codeInput.addEventListener("input", updatePreview);
+  updatePreview();
 
-    // Close the code tab
-    closeTabBtn.addEventListener("click", () => {
-      codePane.classList.add("hidden");
-      reopenTabBtn.style.display = "inline-flex";
-    });
+  closeTabBtn.addEventListener("click", () => {
+    codePane.classList.add("hidden");
+    reopenTabBtn.style.display = "inline-flex";
+  });
 
-    // Reopen the code tab
-    reopenTabBtn.addEventListener("click", () => {
-      codePane.classList.remove("hidden");
-      reopenTabBtn.style.display = "none";
-    });
-  </script>
+  reopenTabBtn.addEventListener("click", () => {
+    codePane.classList.remove("hidden");
+    reopenTabBtn.style.display = "none";
+  });
+</script>
+
 </body>
 </html>
